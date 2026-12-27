@@ -26,8 +26,9 @@ or import `postman_collection.json` into Postman. Run the tests with
 `GET /api/route/?start=<place>&finish=<place>`
 
 A place can be `Dallas, TX`, `Dallas, Texas`, `75201`, `32.78,-96.80` or a street
-address. A city without a state resolves to the most populous match, and the
-response says which place was used.
+address that includes the state. A city without a state resolves to the most
+populous US match (`London` means London, OH), and the response says which place was
+used.
 
 | Field | Meaning |
 |---|---|

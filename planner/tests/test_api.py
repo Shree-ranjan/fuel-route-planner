@@ -104,7 +104,8 @@ class RouteApiTests(TestCase):
         self.assertEqual(self.http.call_count, 0)
 
     def test_foreign_places_are_rejected_without_a_lookup(self):
-        for start in ["Toronto, ON", "100 King St, Toronto, Ontario", "Paris, France"]:
+        for start in ["Toronto, ON", "100 King St, Toronto, Ontario", "Paris, France",
+                      "Kathmandu", "Kathmandu 44600"]:
             self.assertEqual(self.get(start).status_code, 400, start)
         self.assertEqual(self.http.call_count, 0)
 

@@ -63,11 +63,12 @@ def geocode(text):
         return Location(f"{place} {place.zip_code}", place.latitude, place.longitude)
     if location := _from_city(text):
         return location
-    if not _may_be_us_address(text):
-        # Nominatim would otherwise match "Toronto, ON" to a US street.
+    if not _names_us_state(text):
+        # Nominatim only searches the USA, so it would match "Kathmandu" to a
+        # business in Kentucky and "Toronto, ON" to a street in Indiana.
         raise LocationNotFound(
-            f"'{text}' was not recognised. After a comma, end with a US state, "
-            "for example 'Austin, TX'."
+            f"'{text}' was not recognised as a place in the USA. Use a city, ZIP "
+            "code or address that ends with a US state, for example 'Austin, TX'."
         )
     return _from_nominatim(text)
 
@@ -88,10 +89,10 @@ def _from_coordinates(lat, lon):
     return Location(f"{lat},{lon} (near {nearest})", lat, lon)
 
 
-def _may_be_us_address(text):
-    """If there are commas, the last part (ignoring a ZIP) must name a US state."""
+def _names_us_state(text):
+    """True if the text ends with a US state, optionally followed by a ZIP."""
     text = re.sub(r",?\s*\d{5}(-\d{4})?$", "", _strip_country(text))
-    return "," not in text or _split_state(text)[1] is not None
+    return _split_state(text)[1] is not None
 
 
 def _strip_country(text):

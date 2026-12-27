@@ -1,0 +1,15 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{"key": "base", "value": "http://127.0.0.1:8000"}],
+  "item": [
+    {"name": "Coast to coast (NY to LA)", "request": {"method": "GET", "url": "{{base}}/api/route/?start=New York, NY&finish=Los Angeles, CA"}},
+    {"name": "Short trip, one fill-up (Dallas to Houston)", "request": {"method": "GET", "url": "{{base}}/api/route/?start=Dallas, TX&finish=Houston, TX"}},
+    {"name": "Street address (DC to Chicago)", "request": {"method": "GET", "url": "{{base}}/api/route/?start=1600 Pennsylvania Avenue NW, Washington, DC&finish=Chicago, IL"}},
+    {"name": "Map page (NY to LA, open in a browser)", "request": {"method": "GET", "url": "{{base}}/api/route/map/?start=New York, NY&finish=Los Angeles, CA"}},
+    {"name": "Error: outside the USA", "request": {"method": "GET", "url": "{{base}}/api/route/?start=Toronto, ON&finish=Chicago, IL"}},
+    {"name": "Error: gap in the price list (Seattle to San Diego)", "request": {"method": "GET", "url": "{{base}}/api/route/?start=Seattle, WA&finish=San Diego, CA"}}
+  ]
+}

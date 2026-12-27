@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{ plan.start.label }} to {{ plan.finish.label }}</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: #1d2733; display: flex; height: 100vh; }
+  #map { flex: 1; min-height: 45vh; }
+  aside { width: 320px; overflow: auto; padding: 18px; box-sizing: border-box; }
+  h1 { font-size: 17px; margin: 0 0 6px; }
+  .total { font-size: 26px; font-weight: 650; }
+  .muted { color: #5b6875; }
+  ol { padding: 0; list-style: none; }
+  li { border-top: 1px solid #dfe4e9; padding: 10px 0; }
+  .pin { background: #0b6e4f; color: #fff; border: 2px solid #fff; border-radius: 50%; font: 600 12px/22px system-ui; text-align: center; box-shadow: 0 1px 4px #0006; }
+  @media (max-width: 700px) { body { flex-direction: column; } aside { width: 100%; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <h1>{{ plan.start.label }} to {{ plan.finish.label }}</h1>
+  <div class="total">${{ plan.total_fuel_cost|floatformat:2 }}</div>
+  <div class="muted">{{ plan.distance_miles }} miles, {{ plan.total_gallons }} gallons</div>
+  {% for warning in plan.warnings %}<p>{{ warning }}</p>{% endfor %}
+  <ol>
+  {% for s in plan.fuel_stops %}
+    <li><b>{{ s.stop }}. {{ s.name }}</b><br>{{ s.city }}, {{ s.state }}, mile {{ s.route_mile }}<br>
+    <span class="muted">{{ s.gallons }} gal at ${{ s.price_per_gallon }} = ${{ s.cost|floatformat:2 }}</span></li>
+  {% endfor %}
+  </ol>
+</aside>
+{{ plan|json_script:"plan" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const plan = JSON.parse(document.getElementById("plan").textContent);
+  const map = L.map("map");
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18, attribution: "&copy; OpenStreetMap contributors",
+  }).addTo(map);
+  const line = L.geoJSON(plan.route, { style: { color: "#2563c9", weight: 4 } }).addTo(map);
+  map.fitBounds(line.getBounds(), { padding: [30, 30] });
+  const textNode = (text) => {
+    const el = document.createElement("div");
+    el.textContent = text; // never inject labels as HTML
+    return el;
+  };
+  for (const end of [plan.start, plan.finish]) {
+    L.circleMarker([end.latitude, end.longitude], { radius: 7, color: "#b3261e", fillOpacity: 1 })
+      .bindTooltip(textNode(end.label)).addTo(map);
+  }
+  for (const s of plan.fuel_stops) {
+    const text = textNode(`${s.name}, ${s.city}, ${s.state}: ${s.gallons} gal at $${s.price_per_gallon} = $${s.cost.toFixed(2)}`);
+    L.marker([s.latitude, s.longitude], {
+      icon: L.divIcon({ className: "pin", html: String(s.stop), iconSize: [26, 26] }),
+    }).bindPopup(text).addTo(map);
+  }
+</script>
+</body>
+</html>
